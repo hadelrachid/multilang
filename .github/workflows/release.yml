@@ -1,0 +1,28 @@
+name: Release DomainMultiLang Plugin
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Package multilang.zip
+        run: |
+          mkdir -p dist/multilang
+          rsync -av --exclude='.git' --exclude='.github' --exclude='dist' --exclude='tests' ./ dist/multilang/
+          cd dist
+          zip -r ../multilang.zip multilang
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: multilang.zip
+          generate_release_notes: true
